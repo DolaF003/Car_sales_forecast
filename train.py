@@ -10,11 +10,11 @@ df["Month"] = pd.to_datetime(df["Month"])
 df = df.sort_values("Month").reset_index(drop=True)
 print("rows:", len(df), "| from", df["Month"].min().date(), "to", df["Month"].max().date())
 
-# lag features: sales from the last 6 months, oldest first
-# so lag_1 = 6 months ago ... lag_6 = last month, the same order the form sends them in
+# lag features: sales from the last 6 months, most recent first
+# so lag_1 = 1 month ago ... lag_6 = 6 months ago, the same order the form sends them in
 n_lags = 6
-for i in range(n_lags):
-    df[f"lag_{i + 1}"] = df["Sales"].shift(n_lags - i)
+for i in range(1, n_lags + 1):
+    df[f"lag_{i}"] = df["Sales"].shift(i)
 df = df.dropna().reset_index(drop=True)
 
 feature_cols = [f"lag_{i + 1}" for i in range(n_lags)]
@@ -34,7 +34,7 @@ model.fit(X_train, y_train)
 pred = model.predict(X_test)
 
 # compare against a naive guess (next month = last month)
-naive = X_test[:, -1]
+naive = X_test[:, 0]
 print("test months:", df["Month"].iloc[-test_size].date(), "to", df["Month"].iloc[-1].date())
 print("xgboost mae:", round(mean_absolute_error(y_test, pred)))
 print("naive mae (last month):", round(mean_absolute_error(y_test, naive)))
@@ -48,7 +48,7 @@ os.makedirs("model", exist_ok=True)
 final_model.get_booster().save_model("model/model.json")
 print("saved model/model.json")
 
-# quick check: predict jan 1969 from jul-dec 1968
-last_six = df["Sales"].values[-6:]
+# quick check: predict jan 1969 from jul-dec 1968 (most recent first)
+last_six = df["Sales"].values[-6:][::-1]
 print("last 6 months:", last_six.tolist())
 print("forecast for next month:", round(float(final_model.predict(last_six.reshape(1, -1))[0])))

@@ -3,111 +3,128 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Car Sales Forecast</title>
+  <title>Next Month Car Sales Predictor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f3f5f9;
+      --bg: #eef2f8;
       --card: #ffffff;
       --ink: #1d2433;
       --muted: #5f6b7d;
-      --line: #dde2ea;
+      --line: #d5dce7;
       --accent: #1f5fbf;
       --accent-dark: #174a96;
-      --good: #e8f1fd;
+      --soft: #e8f1fd;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: "Inter", system-ui, sans-serif;
-      background: var(--bg);
+      background: linear-gradient(180deg, #dfe8f5 0%, var(--bg) 320px);
       color: var(--ink);
     }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 48px 20px 64px; }
-    h1 { font-size: 1.9rem; margin: 0 0 6px; }
-    .sub { color: var(--muted); margin: 0 0 28px; }
+    .wrap { max-width: 600px; margin: 0 auto; padding: 48px 20px 64px; }
     .card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 24px;
+      border-radius: 16px;
+      padding: 28px;
       margin-bottom: 20px;
-      box-shadow: 0 1px 3px rgba(20, 30, 50, 0.05);
+      box-shadow: 0 6px 24px rgba(20, 40, 80, 0.08);
     }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    @media (max-width: 560px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    h1 { font-size: 1.75rem; text-align: center; margin: 0 0 6px; }
+    .sub { text-align: center; color: var(--muted); margin: 0 0 24px; font-size: 0.95rem; }
+    label { display: block; font-weight: 500; margin: 14px 0 6px; }
     input {
       width: 100%;
-      padding: 10px 12px;
+      padding: 11px 12px;
       font: inherit;
       border: 1px solid var(--line);
       border-radius: 8px;
+      background: #fbfcfe;
     }
-    input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
-    .buttons { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+    input:focus { outline: 2px solid var(--accent); border-color: var(--accent); background: #fff; }
     button {
+      width: 100%;
       font: inherit;
       font-weight: 600;
-      padding: 10px 18px;
+      padding: 13px;
+      margin-top: 22px;
       border-radius: 8px;
-      border: 1px solid var(--accent);
+      border: none;
+      background: var(--accent);
+      color: #fff;
       cursor: pointer;
     }
-    .primary { background: var(--accent); color: #fff; }
-    .primary:hover { background: var(--accent-dark); }
-    .secondary { background: #fff; color: var(--accent); }
+    button:hover { background: var(--accent-dark); }
+    .link-btn {
+      background: none;
+      color: var(--accent);
+      width: auto;
+      margin-top: 10px;
+      padding: 4px 0;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+    .link-btn:hover { background: none; text-decoration: underline; }
     #result {
       display: none;
-      margin-top: 20px;
-      padding: 16px 18px;
+      margin-top: 22px;
+      padding: 16px;
       border-radius: 10px;
-      background: var(--good);
+      background: var(--soft);
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent-dark);
     }
-    #result .big { font-size: 2rem; font-weight: 700; color: var(--accent-dark); }
-    #result.error { background: #fdecec; color: #9b1c1c; }
-    h2 { font-size: 1.1rem; margin: 0 0 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { text-align: right; padding: 7px 6px; border-bottom: 1px solid var(--line); }
+    #result.error { background: #fdecec; color: #9b1c1c; font-size: 1rem; font-weight: 500; }
+    h2 { font-size: 1.1rem; margin: 0 0 4px; }
+    .note { color: var(--muted); font-size: 0.85rem; margin: 0 0 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { text-align: right; padding: 7px 4px; border-bottom: 1px solid var(--line); white-space: nowrap; }
     th:first-child, td:first-child { text-align: left; }
     th { color: var(--muted); font-weight: 600; }
-    .note { color: var(--muted); font-size: 0.85rem; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>Car Sales Forecast</h1>
-    <p class="sub">Enter the last 6 months of car sales and the XGBoost model will predict next month's sales.</p>
-
     <div class="card">
+      <h1>Next Month Car Sales Predictor</h1>
+      <p class="sub">Enter car sales for the last 6 months, starting with the most recent.</p>
       <form id="salesForm">
-        <div class="grid">
-          <div><label for="m1">6 months ago</label><input id="m1" type="number" step="any" required></div>
-          <div><label for="m2">5 months ago</label><input id="m2" type="number" step="any" required></div>
-          <div><label for="m3">4 months ago</label><input id="m3" type="number" step="any" required></div>
-          <div><label for="m4">3 months ago</label><input id="m4" type="number" step="any" required></div>
-          <div><label for="m5">2 months ago</label><input id="m5" type="number" step="any" required></div>
-          <div><label for="m6">Last month</label><input id="m6" type="number" step="any" required></div>
-        </div>
-        <div class="buttons">
-          <button type="submit" class="primary">Predict</button>
-          <button type="button" class="secondary" id="example">Use example (Jul to Dec 1968)</button>
-        </div>
+        <label for="m1">Sales 1 Month Ago:</label>
+        <input id="m1" type="number" step="any" required>
+        <label for="m2">Sales 2 Months Ago:</label>
+        <input id="m2" type="number" step="any" required>
+        <label for="m3">Sales 3 Months Ago:</label>
+        <input id="m3" type="number" step="any" required>
+        <label for="m4">Sales 4 Months Ago:</label>
+        <input id="m4" type="number" step="any" required>
+        <label for="m5">Sales 5 Months Ago:</label>
+        <input id="m5" type="number" step="any" required>
+        <label for="m6">Sales 6 Months Ago:</label>
+        <input id="m6" type="number" step="any" required>
+        <button type="submit">Predict Next Month</button>
+        <button type="button" class="link-btn" id="example">Fill in an example (Dec 1968 back to Jul 1968)</button>
       </form>
       <div id="result"></div>
     </div>
 
     <div class="card">
-      <h2>Recent predictions</h2>
-      <p class="note">Each prediction is saved to a SQLite database on the server.</p>
-      <table>
-        <thead>
-          <tr><th>Time (UTC)</th><th>6 mo ago</th><th>5</th><th>4</th><th>3</th><th>2</th><th>Last</th><th>Prediction</th></tr>
-        </thead>
-        <tbody id="historyBody"><tr><td colspan="8" class="note">No predictions yet.</td></tr></tbody>
-      </table>
+      <h2>Recent Predictions</h2>
+      <p class="note">Every prediction is saved to a SQLite database on the server.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date/time (UTC)</th><th>1 mo</th><th>2 mo</th><th>3 mo</th><th>4 mo</th><th>5 mo</th><th>6 mo</th><th>Predicted</th></tr>
+          </thead>
+          <tbody id="historyBody"><tr><td colspan="8" class="note">No predictions yet.</td></tr></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -115,9 +132,9 @@
     const ids = ["m1", "m2", "m3", "m4", "m5", "m6"];
     const fmt = (n) => Math.round(n).toLocaleString();
 
-    // fill the form with the last 6 months of the dataset
+    // fill the form with the last 6 months of the dataset, most recent first
     document.getElementById("example").addEventListener("click", () => {
-      const example = [18024, 16722, 14385, 21342, 17180, 14577];
+      const example = [14577, 17180, 21342, 14385, 16722, 18024];
       ids.forEach((id, i) => document.getElementById(id).value = example[i]);
     });
 
@@ -137,7 +154,7 @@
         });
         const data = await res.json();
         if (data.error) throw new Error(data.error);
-        result.innerHTML = 'Predicted sales for next month<div class="big">' + fmt(data.prediction) + " cars</div>";
+        result.textContent = "Predicted Sales: " + fmt(data.prediction);
         loadHistory();
       } catch (err) {
         result.className = "error";
@@ -152,8 +169,8 @@
         const rows = await res.json();
         if (!rows.length) return;
         document.getElementById("historyBody").innerHTML = rows.map((r) =>
-          "<tr><td>" + r.created_at.replace("T", " ").slice(0, 16) + "</td>" +
-          [r.month_1, r.month_2, r.month_3, r.month_4, r.month_5, r.month_6].map((v) => "<td>" + fmt(v) + "</td>").join("") +
+          "<tr><td>" + r.created_at.replace("T", " ").slice(5, 16) + "</td>" +
+          [r.ago_1, r.ago_2, r.ago_3, r.ago_4, r.ago_5, r.ago_6].map((v) => "<td>" + fmt(v) + "</td>").join("") +
           "<td><strong>" + fmt(r.prediction) + "</strong></td></tr>"
         ).join("");
       } catch (err) {

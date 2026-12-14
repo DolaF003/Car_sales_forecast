@@ -17,6 +17,7 @@ model = XGBRegressor()
 model.load_model(model_path)
 
 # extra credit: sqlite database to log every prediction
+# ago_1 = sales 1 month ago ... ago_6 = sales 6 months ago
 db_path = os.path.join(os.path.dirname(__file__), "predictions.db")
 
 def init_db():
@@ -25,8 +26,8 @@ def init_db():
         CREATE TABLE IF NOT EXISTS predictions (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             created_at TEXT,
-            month_1 REAL, month_2 REAL, month_3 REAL,
-            month_4 REAL, month_5 REAL, month_6 REAL,
+            ago_1 REAL, ago_2 REAL, ago_3 REAL,
+            ago_4 REAL, ago_5 REAL, ago_6 REAL,
             prediction REAL
         )
     """)
@@ -71,7 +72,7 @@ async def predict(input: SalesInput):
     # save the inputs and the prediction to the database
     conn = sqlite3.connect(db_path)
     conn.execute(
-        "INSERT INTO predictions (created_at, month_1, month_2, month_3, month_4, month_5, month_6, prediction) "
+        "INSERT INTO predictions (created_at, ago_1, ago_2, ago_3, ago_4, ago_5, ago_6, prediction) "
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
         [datetime.now(timezone.utc).isoformat(timespec="seconds"), *input.sales, float(prediction)],
     )
