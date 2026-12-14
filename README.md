@@ -2,7 +2,7 @@
 
 A small web app that predicts next month's car sales from the previous 6 months. It uses an XGBoost regression model, a FastAPI backend and a plain HTML form, and it's deployed on Render.
 
-Live app: RENDER_URL_HERE
+Live app: https://car-sales-forecast-c66w.onrender.com/
 
 ## Files
 
