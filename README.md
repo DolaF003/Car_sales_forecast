@@ -26,13 +26,3 @@ The features are the sales from the last 6 months (most recent first, the same o
 - The form is styled with custom colors and the Inter font
 
 Note: Render's free tier doesn't keep files between restarts, so the prediction log resets when the app restarts or redeploys.
-
-## Run locally
-
-```
-pip install -r requirements.txt
-python train.py
-uvicorn app:app --reload
-```
-
-Then open http://127.0.0.1:8000.
